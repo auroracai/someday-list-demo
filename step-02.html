@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our someday list (demo)</title>
+<meta name="claude:search" content="A shared to-do list for a couple: things to watch, eat, visit and do together. Add ideas, sort them by kind, tick them off when done, or let the page pick one at random for tonight. Looks like a blush-pink polka-dot bucket list with a cute couple sticker at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f8,#1c1a1e);--ink:light-dark(#2b2629,#f6eaec);--soft:light-dark(#86737a,#b9a9ae);--card:light-dark(#fff,#28252a);--line:light-dark(#f2d3d8,#3d363b);--blush:light-dark(#f9cfd5,#2b2629);--dot:light-dark(#2b26291f,#f9cfd52a);--heart:light-dark(#e2526b,#ff8a9c);--plum:light-dark(#2b2629,#f9cfd5);--sun:#f5c542}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blush) radial-gradient(var(--dot) 3px,transparent 3.5px) 0 0/22px 22px;color:var(--ink);padding:28px 16px 72px}
+header>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+header .words{flex:1 1 260px}
+header img{flex:0 1 300px;width:300px;max-width:70vw;height:auto;margin-inline:auto;filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff) drop-shadow(0 8px 14px #0003)}
+header div,main{max-width:760px;margin:0 auto}
+h1{font:400 clamp(36px,7vw,52px)/1.05 Shrikhand,Georgia,serif;margin:0 0 8px;color:var(--heart)}
+header p{margin:0;font-size:17px;opacity:.95}
+main{padding:0 16px 48px;margin-top:-48px}
+form{display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0002}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+#text{flex:1 1 220px}
+button{cursor:pointer;font-weight:800;border:0;background:var(--plum);color:var(--bg)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 10px}
+.chip{background:var(--card);color:var(--ink);font-weight:600;border:2px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--heart);color:var(--heart)}
+#pick{margin-inline-start:auto;background:var(--sun);color:#2a1520}
+#picked{background:var(--plum);color:var(--bg);border-radius:18px;padding:16px 18px;font-size:18px;margin:8px 0}
+#picked:empty{display:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;border-inline-start:6px dashed var(--heart)}
+li .t{flex:1;font-size:17px;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft);font-size:13px}
+.tag{font-size:13px;font-weight:800;color:var(--heart);white-space:nowrap}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--heart);flex:none}
+.x{background:none;color:var(--soft);min-width:44px;padding:0;font-size:20px}
+li.done{border-inline-start-color:var(--soft);opacity:.75}
+li.done .t{text-decoration:line-through}
+h2{font-size:20px;margin:32px 0 10px}
+.note{color:var(--soft);font-size:14px;margin:10px 0}
+.empty{color:var(--soft);padding:12px 0}
+@media(prefers-reduced-motion:no-preference){li{transition:opacity .2s}}
+:root{color-scheme:light!important;scrollbar-width:none}
+</style>
+</head>
+<body>
+<script>
+window.demoStep=3;
+// Demo data only: made up, kept in memory, and reset on every reload.
+window.demoDb=(()=>{
+const D=864e5,now=Date.now(),ago=d=>now-d*D;
+const ym=d=>{const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+d);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+const ymd=d=>{const t=new Date(now+d*D);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const T=(text,kind,added,doneAgo,resources=[])=>({text,kind,added:ago(added),done:doneAgo!=null,doneAt:doneAgo!=null?ago(doneAgo):null,resources});
+const rows=a=>Object.fromEntries(a.map((x,i)=>['s'+i,x]));
+const data={
+todos:rows([T('Watch Paddington 2','Watch',3,null,['https://en.wikipedia.org/wiki/Paddington_2']),T('Try the new ramen place','Eat',5,null,['Go early, no reservations']),T('Weekend by the lake','Go',8),T('Build the bookshelf','Do',12),T('Learn to make fresh pasta','Learn',15),T('Candlelit picnic at home','Date night',18),T('See the botanical garden lights','Go',21),
+T('Bake sourdough','Do',120,96),T('Go ice skating','Go',110,88),T('Dumpling night','Eat',100,70),T('Finish the 1,000-piece puzzle','Do',95,61),T('Watch a silent film','Watch',80,52),T('Sunrise hike','Go',75,40),T('Salsa class','Learn',60,31),T('Tacos from the truck','Eat',50,20),T('Museum late night','Date night',40,11),T('Paint each other','Date night',30,4)]),
+moments:rows([{title:'Our first date',date:ymd(-340),type:'Anniversary',added:ago(90)},{title:'Adopted a houseplant',date:ymd(-64),type:'Milestone',added:ago(60)},{title:'Lake weekend',date:ymd(37),type:'Plan',added:ago(8)}]),
+reflections:{[ym(-1)]:{text:'Best moment: getting lost on the sunrise hike.',updated:ago(20)}},
+notes:rows([{month:ym(-1),by:'Alexis',text:'Best moment: getting lost on the sunrise hike.',at:ago(25)},{month:ym(-1),by:'Peter',text:'Funniest: our salsa class faces.',at:ago(24)}]),
+letters:rows([{from:'Peter',to:'Alexis',text:'This is a sample letter.\n\nThank you for saying yes to every silly idea on this list. Next up: ramen, then the lake.',openAt:ago(1),written:ago(3)},{from:'Alexis',to:'Peter',text:'This is a sample letter, sealed until later.',openAt:now+7*D,written:ago(1)}]),
+cards:{c1:{prize:'Breakfast in bed',startedAt:ago(50),scratchedAt:ago(50),by:'Alexis',spin:'Alexis'}},
+log:rows([{at:ago(4),by:'Peter',text:'ticked off "Paint each other"'},{at:ago(8),by:'Alexis',text:'added "Weekend by the lake" (Go)'}])};
+if(window.demoStep>=15)data.reflections={};
+return Promise.resolve({collection(n){const c=data[n]||(data[n]={}),subs=[];
+const snap=()=>({docs:Object.entries(c).map(([id,d])=>({id,data:()=>structuredClone(d)}))}),tell=()=>setTimeout(()=>subs.forEach(f=>f(snap())));
+return{onSnapshot(f){subs.push(f);setTimeout(()=>f(snap()));return()=>{}},doc:id=>({async set(d){c[id]=structuredClone(d);tell()},async update(d){Object.assign(c[id]||(c[id]={}),d);tell()},async delete(){delete c[id];tell()}}),async add(d){c['x'+Date.now()]=structuredClone(d);tell()}}}})
+})();
+</script>
+<header><div>
+<div class="words">
+<h1>Our someday list</h1>
+<p>Everything we keep saying "we should do that" about. Add it here, tick it off together.</p>
+</div>
+<img src="us.png" alt="Sticker of the two of us taking a selfie in an elevator" width="647" height="652">
+</div></header>
+<main>
+<form id="add">
+<input id="text" placeholder="e.g. Watch Paddington 2" aria-label="New thing to do" autocomplete="off" required maxlength="140">
+<select id="kind" aria-label="Kind">
+<option>Watch</option><option>Eat</option><option>Go</option><option>Do</option>
+</select>
+<button>Add</button>
+</form>
+<div class="bar" id="filters"></div>
+<div id="picked" aria-live="polite"></div>
+<p class="note" id="status">Loading our list…</p>
+<ul id="todo"></ul>
+<h2>Done together</h2>
+<ul id="done"></ul>
+</main>
+<script>
+{
+const kinds=['All','Watch','Eat','Go','Do'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],filter='All',db=null,col=null;
+
+$('filters').innerHTML=kinds.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==='All'}">${k}</button>`).join('')+'<button type="button" id="pick">Pick one for us</button>';
+
+const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const row=it=>`<li class="${it.done?'done':''}" data-id="${esc(it.id)}">
+<input type="checkbox" ${it.done?'checked':''} aria-label="Done: ${esc(it.text)}">
+<span class="t">${esc(it.text)}${it.done&&it.doneAt?`<small>Done ${esc(fmt(it.doneAt))}</small>`:''}</span>
+<span class="tag">${esc(it.kind)}</span>
+<button type="button" class="x" aria-label="Remove ${esc(it.text)}">×</button></li>`;
+
+function render(){
+  const shown=items.filter(i=>filter==='All'||i.kind===filter);
+  const todo=shown.filter(i=>!i.done).sort((a,b)=>(b.added||0)-(a.added||0));
+  const done=shown.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $('todo').innerHTML=todo.map(row).join('')||'<li class="empty" style="border:0;background:none">Nothing here yet. Add something above.</li>';
+  $('done').innerHTML=done.map(row).join('')||'<p class="empty">Nothing ticked off yet.</p>';
+}
+
+async function save(it){
+  if(!col){render();return}
+  const {id,...d}=it;
+  try{await col.doc(id).set(d)}catch(e){$('status').textContent='Could not save that change. Try again in a moment.'}
+}
+async function remove(id){
+  items=items.filter(i=>i.id!==id);render();
+  if(col)try{await col.doc(id).delete()}catch(e){$('status').textContent='Could not remove that. Try again in a moment.'}
+}
+
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();if(!text)return;
+  const it={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,kind:$('kind').value,done:false,added:Date.now()};
+  items.push(it);render();save(it);
+  $('text').value='';$('text').focus();
+});
+
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pick'){
+    const pool=items.filter(i=>!i.done&&(filter==='All'||i.kind===filter));
+    $('picked').textContent=pool.length?`Tonight: ${pool[Math.floor(Math.random()*pool.length)].text}`:'Nothing left to pick from here.';
+    return;
+  }
+  filter=b.dataset.k;
+  for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b);
+  render();
+});
+
+for(const ul of [$('todo'),$('done')]){
+  ul.addEventListener('change',e=>{
+    const li=e.target.closest('li');const it=items.find(i=>i.id===li?.dataset.id);if(!it)return;
+    it.done=e.target.checked;it.doneAt=it.done?Date.now():null;render();save(it);
+  });
+  ul.addEventListener('click',e=>{
+    if(!e.target.classList.contains('x'))return;
+    const li=e.target.closest('li');if(li)remove(li.dataset.id);
+  });
+}
+
+render();
+const timer=setTimeout(()=>{$('status').textContent='Still connecting… changes you make now may not be saved.'},10000);
+(async()=>{
+  db=await window.demoDb;
+  if(!db){clearTimeout(timer);$('status').textContent='Sign in to Claude to see and save our shared list.';return}
+  col=db.collection('todos');
+  col.onSnapshot(snap=>{
+    clearTimeout(timer);
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('status').textContent='';
+    render();
+  },err=>{clearTimeout(timer);$('status').textContent='Could not load the list right now.'});
+})();
+}
+</script>
+</body>
+</html>
