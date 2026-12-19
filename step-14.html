@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our someday list (demo)</title>
+<meta name="claude:search" content="A shared to-do list for a couple: things to watch, eat, visit, do and learn together, plus date night ideas. Add ideas, sort them by kind, attach links and notes, track when each was added and done, tick them off, or let the page pick one at random for tonight. Also a monthly road map with anniversaries, a countdown and a note for each month. Plus a love letters tab, scratch cards earned every 5 finished tasks, where sealed envelopes open only after a chosen date. Cream, brown and olive green, with a cute couple sticker at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f0e3,#2a211b);--ink:light-dark(#4a3426,#f3e9d8);--soft:light-dark(#8a7262,#bba796);--card:light-dark(#fffaf1,#362b23);--line:light-dark(#e6d8c2,#4a3c31);--heart:light-dark(#6b7a3a,#a9b86d);--plum:light-dark(#6b7a3a,#a9b86d);--sun:light-dark(#f2c4c8,#e6a9b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--bg);color:var(--ink);padding:28px 16px 8px}
+header>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+header .words{max-width:560px}
+header img{width:260px;max-width:70vw;height:auto;margin-inline:auto;filter:drop-shadow(0 6px 12px #0002)}
+header div,main{max-width:760px;margin:0 auto}
+h1{font:800 clamp(34px,6vw,48px)/1.05 Figtree,system-ui,sans-serif;margin:0 0 8px;color:var(--ink)}
+header p{margin:0;font-size:17px;opacity:.95}
+main{padding:0 16px 48px}
+form{display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);border-radius:18px;padding:12px;border:2px solid var(--line)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+#text{flex:1 1 220px}#res{flex:1 1 200px}
+button{cursor:pointer;font-weight:800;border:0;background:var(--plum);color:light-dark(#fffaf1,#2a211b)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{display:flex;gap:6px;align-items:center;margin:18px -16px 8px;padding:2px 16px 6px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.bar .chip{flex:none;white-space:nowrap}
+.pickrow{display:flex;justify-content:center;margin:4px 0 10px}
+.chip{background:var(--card);color:var(--ink);font-weight:600;font-size:14px;min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line)}
+.chip[aria-pressed=true]{border-color:var(--heart);color:var(--heart)}
+#pick{background:var(--sun);color:#4a3426;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px}
+#picked{background:var(--plum);color:var(--bg);border-radius:18px;padding:16px 18px;font-size:18px;margin:8px 0}
+#picked:empty{display:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border-radius:14px;padding:10px 12px;border-inline-start:6px dashed var(--heart)}
+.top{display:flex;align-items:center;gap:12px}
+li .t{flex:1;font-size:17px;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft);font-size:13px}
+.tag{font-size:13px;font-weight:800;color:var(--heart);white-space:nowrap}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--heart);flex:none}
+.x,.rx{background:none;color:var(--soft);min-width:44px;padding:0;font-size:20px}
+li.done{border-inline-start-color:var(--soft)}
+li.done .n{text-decoration:line-through;opacity:.75}
+details{margin:4px 0 0 38px}
+summary{cursor:pointer;color:var(--soft);font-size:14px;font-weight:600;padding:8px 0}
+.res div{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;font-size:15px}
+.res span{flex:1}
+a{color:var(--heart);font-weight:600}
+.addres{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.rin{flex:1 1 200px}
+.dates{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft)}
+.dates label{display:flex;align-items:center;gap:8px}
+h2{font-size:20px;font-weight:800;margin:32px 0 10px}
+h2.big{font-size:24px;margin:24px 0 12px;text-align:center}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+nav a{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+nav a[aria-current=page]{background:var(--plum);border-color:var(--plum);color:light-dark(#fffaf1,#2a211b);font-weight:800}
+[hidden]{display:none!important}
+#ms{margin-bottom:6px}#mtitle{flex:1 1 200px}
+.countdown{background:var(--plum);color:light-dark(#fffaf1,#2a211b);border-radius:18px;padding:14px 18px;font-size:18px;font-weight:600;margin:12px 0 16px}
+.countdown:empty{display:none}
+#map{position:relative;padding-left:40px;margin-top:20px}
+#map::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:18px;border-radius:9px;background:linear-gradient(var(--bg) 50%,transparent 50%) 50% 0/2px 22px repeat-y,var(--ink)}
+.stop{position:relative;margin:0 0 14px;background:var(--card);border-radius:14px;padding:12px 14px;scroll-margin-top:80px}
+.stop::before{content:'';position:absolute;left:-37px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--heart);border:3px solid var(--bg)}
+.stop.future{background:none;border:2px dashed var(--line)}
+.stop.future::before{background:var(--bg);border-color:var(--heart)}
+.stop.now{outline:3px solid var(--sun)}
+.stop.now::before{display:none}
+.here{position:absolute;left:-52px;top:-8px;width:52px;height:auto;filter:drop-shadow(0 3px 5px #0003)}
+.mo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pill{font-size:13px;font-weight:800;background:var(--sun);color:#4a3426;border-radius:99px;padding:2px 10px}
+.mom{display:flex;gap:8px;align-items:center;margin:2px 0}
+.mom span{flex:1}.mom b{color:var(--heart)}
+.mom .x{min-height:36px;min-width:36px;font-size:18px}
+.did{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.did span{background:var(--bg);border-radius:99px;padding:2px 10px;font-size:14px}
+.quiet{color:var(--soft);font-size:14px;margin:2px 0}
+textarea.refl{display:block;width:100%;min-height:46px;margin-top:8px;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;resize:vertical}
+.saved{font-size:13px;color:var(--soft)}
+.me{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.me button{min-height:32px;font-size:13px;padding:0 12px;border-radius:99px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+.me button[data-me=Alexis]{border-color:#e39aa5;color:light-dark(#a8455a,#f2c4c8)}
+.me button[data-me=Peter]{border-color:var(--heart);color:var(--heart)}
+.me button[data-me=Alexis][aria-pressed=true]{background:#e39aa5;color:#4a1f29}
+.me button[data-me=Peter][aria-pressed=true]{background:var(--heart);color:light-dark(#fffaf1,#2a211b)}
+.me.ask{background:var(--card);border:1.5px dashed var(--sun);border-radius:99px;padding:6px 10px 6px 14px;color:var(--ink)}
+.dev{display:inline-block;font-size:12px;font-weight:800;background:var(--sun);color:#4a3426;border-radius:99px;padding:2px 10px;margin:-6px 0 10px}
+.sample{margin:8px auto 0;max-width:300px;opacity:.85}
+.sample[hidden]{display:none}
+.nt{position:relative;background:var(--bg);border-radius:12px;padding:8px 40px 6px 12px;margin:8px 0 0}
+.nt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt small{color:var(--soft);font-size:13px}
+.nt small b{color:var(--heart)}
+.nt .x{position:absolute;top:0;right:0;min-height:36px;min-width:36px;font-size:18px}
+.compose{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.compose textarea{flex:1 1 220px;min-height:46px;margin:0}
+.compose button{min-height:40px;font-size:14px;border-radius:99px}
+#logbox{margin:40px 0 0;border-top:1px dashed var(--line);padding-top:10px}
+#logbox summary{cursor:pointer;color:var(--soft);font-weight:600;font-size:14px;padding:6px 0}
+.lg{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lg time{flex:none;width:7.5em;color:var(--soft);font-size:13px}
+.lg b{color:var(--heart)}
+#trash{margin:28px 0 0}
+.starlink{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;margin:-4px auto 14px;font-size:14px;color:var(--soft);text-decoration:none;text-align:center}
+.st{color:var(--sun);font-size:20px;letter-spacing:2px;-webkit-text-stroke:1px #b8892b}
+.st .off{color:transparent}
+.starlink b{color:var(--heart)}
+.starbox{text-align:center;margin:0 0 18px}
+.bigstars{font-size:38px;letter-spacing:6px}
+.starbox p{margin:4px 0;color:var(--soft)}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.cardgrid .empty{grid-column:1/-1;text-align:center}
+.scard{position:relative;aspect-ratio:5/3;border-radius:16px;overflow:hidden;background:var(--card);border:2px dashed var(--sun);display:grid;place-items:center;text-align:center;padding:14px;box-shadow:0 6px 16px #0001}
+.scard .prize{font-size:20px;font-weight:800;color:var(--ink);line-height:1.25}
+.scard small{position:absolute;left:0;right:0;bottom:8px;font-size:13px;color:var(--soft)}
+.scard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .4s}
+.scard.spin{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;aspect-ratio:auto;min-height:200px;padding:16px}
+.wheelbox{position:relative;width:150px;height:150px;flex:none}
+.wheel{width:100%;height:100%;border-radius:50%;background:conic-gradient(#e39aa5 0 144deg,#6b7a3a 144deg 288deg,#f5c542 288deg 360deg);border:5px solid var(--ink);position:relative;box-shadow:0 4px 12px #0002}
+.wheel span{position:absolute;left:50%;top:50%;font-size:13px;font-weight:800;color:#fffaf1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-44px) rotate(calc(-1 * var(--a)));text-shadow:0 1px 2px #0006}
+.wheel::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--ink)}
+.pointer{position:absolute;z-index:2;left:50%;top:-10px;margin-left:-11px;border:11px solid transparent;border-top:18px solid var(--ink);border-bottom:0}
+.spinside{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.spinside b{font-size:17px}
+.spinbtn{border-radius:99px;min-height:42px;padding:0 18px}
+.scard .sp{position:static}
+.scard.won{border-style:solid;background:light-dark(#fff6dc,#3a3122)}
+.scard .won-label{position:absolute;top:10px;left:12px;right:110px;text-align:start;font-size:13px;font-weight:800;color:var(--heart)}
+.scard .use{position:absolute;right:8px;top:6px;min-height:32px;font-size:12px;padding:0 10px;border-radius:99px}
+.scard .redo{position:absolute;z-index:3;right:8px;bottom:6px;min-height:32px;font-size:12px;padding:0 10px;border-radius:99px;background:var(--card);color:var(--soft);border:1.5px solid var(--line)}
+.scard.won small,.scard:not(.spin) small{left:12px;right:110px;text-align:start}
+.scard.used .prize{text-decoration:line-through;opacity:.6}
+.scard.used .use{background:none;color:var(--soft);border:1.5px solid var(--line)}
+.center{text-align:center;display:flex;justify-content:center}
+p.center{display:block}
+.who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 14px}
+.who input{position:absolute;opacity:0;pointer-events:none}
+.who span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer}
+.who input:checked+span{background:var(--plum);border-color:var(--plum);color:light-dark(#fffaf1,#2a211b)}
+.who input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.paper{background:light-dark(#fffdf8,#30271f) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border-radius:6px;padding:22px 22px 14px;box-shadow:0 6px 20px #0002;font-size:17px;line-height:32px}
+.dear,.sign{margin:0;font-weight:600;color:var(--heart)}
+.sign{text-align:end}
+.paper textarea,#rbody{display:block;width:100%;min-height:192px;border:0;background:none;color:var(--ink);font:inherit;line-height:32px;padding:0;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper textarea:focus{outline:none}
+.when{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:16px 0}
+.when label{font-weight:600}
+.when .note{flex-basis:100%;text-align:center;margin:0}
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.envs .empty{grid-column:1/-1}
+.env{position:relative;display:block;width:100%;aspect-ratio:1.6;padding:0;border:0;border-radius:10px;overflow:hidden;background:light-dark(#efe2cc,#3b2f25);color:var(--ink);font:inherit;box-shadow:0 6px 16px #0002;cursor:pointer}
+.env::before{content:'';position:absolute;inset:0 0 auto;height:56%;background:light-dark(#e3d0b2,#4a3b2e);clip-path:polygon(0 0,100% 0,50% 100%)}
+.env::after{content:'';position:absolute;inset:auto 0 0;height:60%;background:light-dark(#eadbc1,#413429);clip-path:polygon(0 100%,50% 7%,100% 100%)}
+.env.open::before{transform:scaleY(-1);transform-origin:top;opacity:.0}
+.wax{position:absolute;z-index:2;left:50%;top:56%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:var(--sun);color:#7a2e3a;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 2px 0 #0002,inset 0 0 0 4px #ffffff55}
+.env.open .wax{opacity:.45}
+.addr{position:absolute;z-index:2;left:8px;right:8px;bottom:10px;font-size:15px;font-weight:800}
+.addr small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.env.locked{cursor:not-allowed}
+.env.ready .wax{background:var(--heart);color:#fffaf1}
+.envx{position:absolute;z-index:3;top:4px;right:4px;background:none;color:var(--soft);min-width:40px;min-height:40px;padding:0;font-size:20px}
+.ewrap{position:relative}
+#reader{position:fixed;inset:0;z-index:10;background:#0007;display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{position:relative;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:light-dark(#fffdf8,#30271f) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border-radius:8px;padding:28px 24px 18px;font-size:17px;line-height:32px;box-shadow:0 20px 50px #0005}
+#rclose{position:absolute;top:4px;right:4px}
+#rbody{min-height:0}
+.rbtns{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{background:none;color:var(--soft);border:1.5px solid var(--line);border-radius:99px;font-size:14px;min-height:38px}
+@media(prefers-reduced-motion:no-preference){.env.ready .wax{animation:beat 1.6s ease-in-out infinite}@keyframes beat{50%{transform:translate(-50%,-50%) scale(1.08)}}.sheet{animation:rise .35s ease-out}@keyframes rise{from{transform:translateY(30px);opacity:0}}}
+#trash summary{font-size:15px}
+.tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.tr span{flex:1 1 180px}
+.tr button{min-height:38px;font-size:14px;border-radius:99px;padding:0 14px}
+.tr .forever{background:none;color:var(--soft);border:1.5px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px #0004;max-width:calc(100% - 24px);z-index:9}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#undo{background:var(--sun);color:#4a3426;border-radius:99px;min-height:40px;flex:none}
+@media(max-width:600px){#text,#res,#mtitle{flex-basis:100%}#kind,#mdate,#mtype{flex:1 1 0}.top{gap:8px}li .t{font-size:16px}details{margin-left:34px}}
+@media(prefers-reduced-motion:no-preference){.here{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
+.note{color:var(--soft);font-size:14px;margin:10px 0}
+.empty{color:var(--soft);padding:12px 0}
+@media(prefers-reduced-motion:no-preference){li{transition:opacity .2s}}
+:root{color-scheme:light!important;scrollbar-width:none}
+</style>
+</head>
+<body>
+<script>
+window.demoStep=18;
+// Demo data only: made up, kept in memory, and reset on every reload.
+window.demoDb=(()=>{
+const D=864e5,now=Date.now(),ago=d=>now-d*D;
+const ym=d=>{const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+d);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+const ymd=d=>{const t=new Date(now+d*D);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const T=(text,kind,added,doneAgo,resources=[])=>({text,kind,added:ago(added),done:doneAgo!=null,doneAt:doneAgo!=null?ago(doneAgo):null,resources});
+const rows=a=>Object.fromEntries(a.map((x,i)=>['s'+i,x]));
+const data={
+todos:rows([T('Watch Paddington 2','Watch',3,null,['https://en.wikipedia.org/wiki/Paddington_2']),T('Try the new ramen place','Eat',5,null,['Go early, no reservations']),T('Weekend by the lake','Go',8),T('Build the bookshelf','Do',12),T('Learn to make fresh pasta','Learn',15),T('Candlelit picnic at home','Date night',18),T('See the botanical garden lights','Go',21),
+T('Bake sourdough','Do',120,96),T('Go ice skating','Go',110,88),T('Dumpling night','Eat',100,70),T('Finish the 1,000-piece puzzle','Do',95,61),T('Watch a silent film','Watch',80,52),T('Sunrise hike','Go',75,40),T('Salsa class','Learn',60,31),T('Tacos from the truck','Eat',50,20),T('Museum late night','Date night',40,11),T('Paint each other','Date night',30,4)]),
+moments:rows([{title:'Our first date',date:ymd(-340),type:'Anniversary',added:ago(90)},{title:'Adopted a houseplant',date:ymd(-64),type:'Milestone',added:ago(60)},{title:'Lake weekend',date:ymd(37),type:'Plan',added:ago(8)}]),
+reflections:{[ym(-1)]:{text:'Best moment: getting lost on the sunrise hike.',updated:ago(20)}},
+notes:rows([{month:ym(-1),by:'Alexis',text:'Best moment: getting lost on the sunrise hike.',at:ago(25)},{month:ym(-1),by:'Peter',text:'Funniest: our salsa class faces.',at:ago(24)}]),
+letters:rows([{from:'Peter',to:'Alexis',text:'This is a sample letter.\n\nThank you for saying yes to every silly idea on this list. Next up: ramen, then the lake.',openAt:ago(1),written:ago(3)},{from:'Alexis',to:'Peter',text:'This is a sample letter, sealed until later.',openAt:now+7*D,written:ago(1)}]),
+cards:{c1:{prize:'Breakfast in bed',startedAt:ago(50),scratchedAt:ago(50),by:'Alexis',spin:'Alexis'}},
+log:rows([{at:ago(4),by:'Peter',text:'ticked off "Paint each other"'},{at:ago(8),by:'Alexis',text:'added "Weekend by the lake" (Go)'}])};
+if(window.demoStep>=15)data.reflections={};
+return Promise.resolve({collection(n){const c=data[n]||(data[n]={}),subs=[];
+const snap=()=>({docs:Object.entries(c).map(([id,d])=>({id,data:()=>structuredClone(d)}))}),tell=()=>setTimeout(()=>subs.forEach(f=>f(snap())));
+return{onSnapshot(f){subs.push(f);setTimeout(()=>f(snap()));return()=>{}},doc:id=>({async set(d){c[id]=structuredClone(d);tell()},async update(d){Object.assign(c[id]||(c[id]={}),d);tell()},async delete(){delete c[id];tell()}}),async add(d){c['x'+Date.now()]=structuredClone(d);tell()}}}})
+})();
+</script>
+<header><div>
+<div class="words">
+<h1>Peter &amp; Alexis</h1>
+<p>Everything we keep saying "we should do that" about, and the road we're on together.</p>
+<nav><a href="#list" id="tab-list">Our list</a><a href="#road" id="tab-road">Our road map</a><a href="#letters" id="tab-letters">Love letters</a><a href="#cards" id="tab-cards">Scratch cards</a></nav>
+</div>
+<img src="us.png" alt="Sticker of the two of us taking a selfie in an elevator" width="647" height="652">
+<div class="me" id="me"></div>
+</div></header>
+<main>
+<p class="note" id="status">Loading our list…</p>
+<section id="list">
+<h2 class="big">Our someday list</h2>
+<a href="#cards" class="starlink" id="starlink"></a>
+<form id="add">
+<input id="text" placeholder="e.g. Watch Paddington 2" aria-label="New thing to do" autocomplete="off" required maxlength="140">
+<input id="res" placeholder="Link or note (optional)" aria-label="Resource, optional" autocomplete="off" maxlength="500">
+<select id="kind" aria-label="Kind">
+<option>Watch</option><option>Eat</option><option>Go</option><option>Do</option><option>Learn</option><option>Date night</option>
+</select>
+<button>Add</button>
+</form>
+<div class="bar" id="filters" role="group" aria-label="Show only"></div>
+<div class="pickrow"><button type="button" id="pick">Pick one for us</button></div>
+<div id="picked" aria-live="polite"></div>
+<ul id="todo"></ul>
+<h2>Done together</h2>
+<ul id="done"></ul>
+<details id="trash" hidden><summary>Recently deleted (<span id="trashn">0</span>)</summary><div id="trashlist"></div></details>
+</section>
+<section id="road" hidden>
+<h2 class="big">Our road map</h2>
+<p class="note">Every month is a stop on our road. Things we tick off land here on their own. Add anniversaries, big moments and plans, and write a little note about each month.</p>
+<div id="countdown" class="countdown" aria-live="polite"></div>
+<form id="ms">
+<input id="mtitle" placeholder="e.g. Our first date" aria-label="Moment" autocomplete="off" required maxlength="100">
+<input id="mdate" type="date" aria-label="Date" required>
+<select id="mtype" aria-label="Type"><option>Anniversary</option><option>Milestone</option><option>Plan</option></select>
+<button>Add to our map</button>
+</form>
+<p class="note">Anniversaries come back every year. Plans are things coming up. <button type="button" id="jump" class="chip">Jump to this month</button></p>
+<div id="map"></div>
+</section>
+<section id="letters" hidden>
+<h2 class="big">Love letters</h2>
+<p class="center"><span class="dev">In development</span></p>
+<p class="note center">Write a letter, seal it, and pick the earliest moment it can be opened.</p>
+<form id="lform">
+<div class="who" role="radiogroup" aria-label="Who is writing">
+<label><input type="radio" name="from" id="fromA" value="Alexis" checked><span>From Alexis to Peter</span></label>
+<label><input type="radio" name="from" id="fromV" value="Peter"><span>From Peter to Alexis</span></label>
+</div>
+<div class="paper">
+<p class="dear" id="dear">Dear Peter,</p>
+<textarea id="ltext" rows="7" maxlength="5000" required aria-label="Your letter" placeholder="Write from the heart…"></textarea>
+<p class="sign" id="sign">Love, Alexis</p>
+</div>
+<div class="when">
+<label for="lopen">Don't open before</label>
+<input type="datetime-local" id="lopen">
+<span class="note">Leave empty to let it be opened right away.</span>
+</div>
+<div class="center"><button id="seal">Seal the envelope</button></div>
+</form>
+<div id="sample" class="sample"><p class="note center">This is what a sealed letter looks like:</p><div class="ewrap"><div class="env locked" aria-hidden="true"><span class="wax">A</span><span class="addr">To Peter<small>from Alexis · Opens in 7 days · Dec 25, 9:00 AM</small></span></div></div></div>
+<h2>Waiting to be opened</h2>
+<div id="sealed" class="envs"></div>
+<h2>Opened</h2>
+<div id="opened" class="envs"></div>
+</section>
+<section id="cards" hidden>
+<h2 class="big">Scratch cards</h2>
+<p class="center"><span class="dev">In development</span></p>
+<div class="starbox"><div class="bigstars" id="bigstars" aria-hidden="true"></div><p id="startext"></p></div>
+<div id="cardgrid" class="cardgrid"></div>
+</section>
+<details id="logbox"><summary>Activity log (<span id="logn">0</span>)</summary><p class="note">Every change either of us makes, newest first.</p><div id="log"></div><button type="button" id="logmore" class="ghost" hidden>Show more</button></details>
+</main>
+<div id="reader" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rdear">
+<button type="button" id="rclose" class="x" aria-label="Close letter">×</button>
+<p class="dear" id="rdear"></p><div id="rbody"></div><p class="sign" id="rsign"></p>
+<p class="note" id="rmeta"></p>
+<div class="rbtns"><button type="button" id="rseal" class="ghost">Seal it back up</button><button type="button" id="rdel" class="ghost">Delete this letter</button></div>
+</div></div>
+<div id="toast" role="status" hidden><span id="toastmsg"></span><button type="button" id="undo">Undo</button></div>
+<script>
+{
+const kinds=['All','Date night','Watch','Eat','Go','Do','Learn'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me='',notes=[],ncol=null,logs=[],gcol=null,logShow=40,cards={},ccol=null,cardSig='',items=[],filter='All',db=null,col=null,moments=[],refl={},mcol=null,rcol=null,letters=[],lcol=null,reading=null;
+
+$('filters').innerHTML=kinds.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==='All'}">${k}</button>`).join('');
+
+const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const day=t=>{if(!t)return'';const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fromDay=v=>{if(!v)return null;const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d,12).getTime()};
+const link=r=>/^https:\/\/\S+$/i.test(r)?`<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r.replace(/^https:\/\/(www\.)?/i,''))}</a>`:esc(r);
+const open=new Set();
+let pending=false;
+const row=it=>{const res=Array.isArray(it.resources)?it.resources:[];return `<li class="${it.done?'done':''}" data-id="${esc(it.id)}">
+<div class="top"><input type="checkbox" ${it.done?'checked':''} aria-label="Done: ${esc(it.text)}">
+<span class="t"><span class="n">${esc(it.text)}</span><small>Added ${esc(fmt(it.added))}${it.done&&it.doneAt?` · Did it ${esc(fmt(it.doneAt))}`:''}</small></span>
+<span class="tag">${esc(it.kind)}</span>
+<button type="button" class="x" aria-label="Remove ${esc(it.text)}">×</button></div>
+<details ${open.has(it.id)?'open':''}><summary>Resources${res.length?` (${res.length})`:''} and dates</summary>
+<div class="res">${res.map((r,i)=>`<div><span>${link(r)}</span><button type="button" class="rx" data-i="${i}" aria-label="Remove resource">×</button></div>`).join('')}</div>
+<div class="addres"><input class="rin" placeholder="Paste a link or write a note" aria-label="New resource for ${esc(it.text)}" maxlength="500"><button type="button" class="radd">Add</button></div>
+<div class="dates"><label>Added <input type="date" class="dadd" value="${day(it.added)}"></label>${it.done?`<label>Did it <input type="date" class="ddone" value="${day(it.doneAt)}"></label>`:''}</div>
+</details></li>`};
+
+function render(){
+  pending=false;
+  const shown=items.filter(i=>!i.deleted&&(filter==='All'||i.kind===filter));
+  const todo=shown.filter(i=>!i.done).sort((a,b)=>(b.added||0)-(a.added||0));
+  const done=shown.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $('todo').innerHTML=todo.map(row).join('')||'<li class="empty" style="border:0;background:none">Nothing here yet. Add something above.</li>';
+  $('done').innerHTML=done.map(row).join('')||'<p class="empty">Nothing ticked off yet.</p>';
+  renderMap();
+  renderLetters();
+  renderCards();
+  renderTrash();
+}
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const parts=v=>String(v||'').split('-').map(Number);
+const mkey=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function nextUp(){
+  const t=today();let best=null;
+  for(const mo of moments.filter(x=>!x.deleted)){
+    const[Y,M,D]=parts(mo.date);if(!Y)continue;
+    let when,label=mo.title;
+    if(mo.type==='Anniversary'){
+      when=new Date(t.getFullYear(),M-1,D);if(when<t)when=new Date(t.getFullYear()+1,M-1,D);
+      const n=when.getFullYear()-Y;if(n>0)label+=` (${n} year${n>1?'s':''})`;
+    }else{when=new Date(Y,M-1,D);if(when<t)continue}
+    if(!best||when<best.when)best={when,label};
+  }
+  return best;
+}
+function renderMap(){
+  const up=nextUp();
+  if(up){const n=Math.round((up.when-today())/864e5);$('countdown').textContent=n===0?`Today: ${up.label}!`:`${n} day${n>1?'s':''} until ${up.label}`}
+  else $('countdown').textContent='';
+  const t=new Date(),cy=t.getFullYear(),cm=t.getMonth()+1,cur=cy*12+cm-1;
+  let lo=cur-2,hi=cur+6;
+  const seen=i=>{lo=Math.min(lo,i);};
+  for(const mo of moments.filter(x=>!x.deleted)){const[Y,M]=parts(mo.date);if(!Y)continue;const i=Y*12+M-1;seen(i);if(mo.type!=='Anniversary')hi=Math.max(hi,i)}
+  for(const it of items)if(!it.deleted&&it.done&&it.doneAt){const d=new Date(it.doneAt);seen(d.getFullYear()*12+d.getMonth())}
+  for(const k in refl){const[Y,M]=parts(k);if(Y&&refl[k]?.text)seen(Y*12+M-1)}
+  for(const n of notes){const[Y,M]=parts(n.month);if(Y&&!n.deleted)seen(Y*12+M-1)}
+  lo=Math.max(lo,cur-72);hi=Math.min(hi,cur+36);
+  let html='';
+  for(let i=lo;i<=hi;i++){
+    const y=Math.floor(i/12),m=i%12+1,key=mkey(y,m),past=i<cur,now=i===cur;
+    const ms=moments.filter(mo=>{const[Y,M]=parts(mo.date);return !mo.deleted&&M===m&&(mo.type==='Anniversary'?y>=Y:Y===y)}).sort((a,b)=>parts(a.date)[2]-parts(b.date)[2]);
+    const did=items.filter(it=>!it.deleted&&it.done&&it.doneAt&&new Date(it.doneAt).getFullYear()===y&&new Date(it.doneAt).getMonth()+1===m).sort((a,b)=>a.doneAt-b.doneAt);
+    const r=refl[key]?.text||'';
+    const nts=notes.filter(n=>n.month===key&&!n.deleted).sort((a,b)=>a.at-b.at);
+    const noteHtml=(r?`<div class="nt"><p>${esc(r)}</p><small>Note from before we signed our names</small><button type="button" class="x" data-legacy="${key}" aria-label="Delete this note">×</button></div>`:'')+nts.map(n=>`<div class="nt"><p>${esc(n.text)}</p><small><b>${esc(n.by||'One of us')}</b> · ${esc(when(n.at))}</small><button type="button" class="x" data-n="${esc(n.id)}" aria-label="Delete this note">×</button></div>`).join('');
+    const mom=ms.map(mo=>{const[Y,,D]=parts(mo.date);let tag=mo.type;if(mo.type==='Anniversary'){const n=y-Y;tag=n?`${n} year${n>1?'s':''}`:'Where it started'}
+      return `<div class="mom"><span>${esc(MONTHS[m-1].slice(0,3))} ${D} · ${esc(mo.title)} · <b>${esc(tag)}</b></span><button type="button" class="x" data-m="${esc(mo.id)}" aria-label="Remove ${esc(mo.title)}">×</button></div>`}).join('');
+    const dids=did.length?`<div class="did">${did.map(it=>`<span>${esc(it.text)}</span>`).join('')}</div>`:'';
+    const body=mom+dids||(past?'<p class="quiet">A quiet month on the list.</p>':now?'':'<p class="quiet">Still wide open.</p>');
+    html+=`<div class="stop ${now?'now':past?'':'future'}" ${now?'id="now"':''} data-k="${key}">
+${now?'<img class="here" src="us.png" alt="">':''}
+<div class="mo">${MONTHS[m-1]} ${y}${now?'<span class="pill">You are here</span>':''}</div>${body}
+${noteHtml}${past||now?`<div class="compose"><textarea class="refl" data-k="${key}" rows="1" maxlength="2000" aria-label="New note on ${MONTHS[m-1]} ${y}" placeholder="${now?'How is this month going?':'Looking back: best moment, funniest thing…'}"></textarea><button type="button" class="npost" data-k="${key}">Post${me?` as ${me}`:''}</button></div>`:''}</div>`;
+  }
+  $('map').innerHTML=html;
+}
+// don't redraw under someone typing in an item's fields
+function softRender(){const a=document.activeElement;if(a&&a.closest('#todo,#done,#map')&&a.matches('.rin,input[type=date],textarea')){pending=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)softRender()},0));
+
+async function save(it){
+  if(!col)return;
+  const {id,...d}=it;
+  try{await col.doc(id).set(d)}catch(e){$('status').textContent='Could not save that change. Try again in a moment.'}
+}
+function remove(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  it.deleted=true;it.deletedAt=Date.now();render();save(it);
+  logIt(`deleted "${it.text}"`);
+  toast(`Deleted "${it.text}"`,()=>{delete it.deleted;delete it.deletedAt;render();save(it)});
+}
+function saveM(mo){if(!mcol)return;const{id,...d}=mo;mcol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that moment.'})}
+let toastT=0,undoFn=null;
+function toast(msg,undo){
+  $('toastmsg').textContent=msg;undoFn=undo;$('undo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},10000);
+}
+$('undo').addEventListener('click',()=>{if(undoFn)logIt(`undid: ${$('toastmsg').textContent}`);const f=undoFn;undoFn=null;$('toast').hidden=true;clearTimeout(toastT);f?.()});
+function renderTrash(){
+  const gone=[...items.filter(i=>i.deleted).map(i=>({id:i.id,what:'list',label:i.text,at:i.deletedAt})),...moments.filter(m=>m.deleted).map(m=>({id:m.id,what:'map',label:m.title+' (road map)',at:m.deletedAt})),...letters.filter(l=>l.deleted).map(l=>({id:l.id,what:'letter',label:`Letter from ${l.from} to ${l.to}`,at:l.deletedAt}))].sort((a,b)=>(b.at||0)-(a.at||0));
+  $('trash').hidden=!gone.length;
+  $('trashn').textContent=gone.length;
+  $('trashlist').innerHTML=gone.map(g=>`<div class="tr" data-t="${esc(g.id)}" data-w="${g.what}"><span>${esc(g.label)}<small>Deleted ${esc(fmt(g.at))}</small></span><button type="button" class="restore">Restore</button><button type="button" class="forever">Delete forever</button></div>`).join('');
+}
+$('trashlist').addEventListener('click',e=>{
+  const row=e.target.closest('.tr');if(!row)return;
+  const w=row.dataset.w,list=w==='list'?items:w==='map'?moments:letters,x=list.find(i=>i.id===row.dataset.t);if(!x)return;
+  if(e.target.classList.contains('restore')){logIt(`restored "${x.text||x.title||'a letter'}"`);delete x.deleted;delete x.deletedAt;render();w==='list'?save(x):w==='map'?saveM(x):saveL(x)}
+  else if(e.target.classList.contains('forever')){
+    if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to delete';return}
+    logIt(`deleted "${x.text||x.title||'a letter'}" forever`);
+    if(row.dataset.w==='list'){items=items.filter(i=>i!==x);col?.doc(x.id).delete().catch(()=>{})}
+    else if(w==='map'){moments=moments.filter(i=>i!==x);mcol?.doc(x.id).delete().catch(()=>{})}
+    else{letters=letters.filter(i=>i!==x);lcol?.doc(x.id).delete().catch(()=>{})}
+    render();
+  }
+});
+
+$('ms').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('mtitle').value.trim(),date=$('mdate').value;if(!title||!date)return;
+  const mo={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,date,type:$('mtype').value,added:Date.now()};
+  moments.push(mo);render();logIt(`added "${title}" to the road map (${mo.type}, ${date})`);
+  if(mcol){const{id,...d}=mo;mcol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that moment.'})}
+  $('mtitle').value='';$('mdate').value='';
+});
+$('map').addEventListener('click',e=>{
+  const id=e.target.dataset?.m;if(!id)return;
+  const mo=moments.find(x=>x.id===id);if(!mo)return;
+  mo.deleted=true;mo.deletedAt=Date.now();render();saveM(mo);
+  logIt(`deleted "${mo.title}" from the road map`);
+  toast(`Deleted "${mo.title}"`,()=>{delete mo.deleted;delete mo.deletedAt;render();saveM(mo)});
+});
+function saveN(n){if(!ncol)return;const{id,...d}=n;ncol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that note.'})}
+const monthName=k=>{const[Y,M]=parts(k);return MONTHS[M-1]+' '+Y};
+$('map').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.classList.contains('npost')){
+    const ta=t.parentElement.querySelector('textarea'),text=ta.value.trim();if(!text){ta.focus();return}
+    const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),month:t.dataset.k,by:me,text,at:Date.now()};
+    notes.push(n);ta.value='';render();saveN(n);logIt(`posted a note on ${monthName(n.month)}: "${text.slice(0,60)}"`);
+  }else if(t.dataset.n){
+    const n=notes.find(x=>x.id===t.dataset.n);if(!n)return;
+    n.deleted=true;render();saveN(n);logIt(`deleted a note on ${monthName(n.month)}`);
+    toast('Deleted a note',()=>{delete n.deleted;render();saveN(n);logIt(`restored a note on ${monthName(n.month)}`)});
+  }else if(t.dataset.legacy){
+    const k=t.dataset.legacy,old=refl[k];refl[k]={text:'',updated:Date.now()};render();rcol?.doc(k).set(refl[k]).catch(()=>{});logIt(`deleted a note on ${monthName(k)}`);
+    toast('Deleted a note',()=>{refl[k]=old;render();rcol?.doc(k).set(old).catch(()=>{})});
+  }
+});
+
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();if(!text)return;
+  const r=$('res').value.trim();
+  const it={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,kind:$('kind').value,done:false,added:Date.now(),resources:r?[r]:[]};
+  items.push(it);render();save(it);logIt(`added "${text}" (${it.kind})`);
+  $('text').value='';$('res').value='';$('text').focus();
+});
+
+$('pick').addEventListener('click',()=>{
+  const pool=items.filter(i=>!i.deleted&&!i.done&&(filter==='All'||i.kind===filter));
+  $('picked').textContent=pool.length?`Tonight: ${pool[Math.floor(Math.random()*pool.length)].text}`:'Nothing left to pick from here.';
+});
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  filter=b.dataset.k;
+  if(filter!=='All')$('kind').value=filter;
+  for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b);
+  render();
+});
+
+const itemOf=el=>{const li=el.closest('[data-id]');return li&&items.find(i=>i.id===li.dataset.id)};
+function addRes(el){
+  const li=el.closest('[data-id]'),inp=li.querySelector('.rin'),it=itemOf(el),v=inp.value.trim();
+  if(!it||!v)return;
+  it.resources=[...(Array.isArray(it.resources)?it.resources:[]),v];
+  open.add(it.id);render();save(it);logIt(`added a resource to "${it.text}": ${v.slice(0,80)}`);
+  [...document.querySelectorAll('[data-id]')].find(l=>l.dataset.id===it.id)?.querySelector('.rin')?.focus();
+}
+for(const ul of [$('todo'),$('done')]){
+  ul.addEventListener('change',e=>{
+    const t=e.target,it=itemOf(t);if(!it)return;
+    if(t.type==='checkbox'){it.done=t.checked;it.doneAt=it.done?Date.now():null;logIt(it.done?`ticked off "${it.text}"`:`unticked "${it.text}"`)}
+    else if(t.classList.contains('dadd')){if(!t.value)return;it.added=fromDay(t.value);logIt(`changed the added date of "${it.text}" to ${fmt(it.added)}`)}
+    else if(t.classList.contains('ddone')){it.doneAt=fromDay(t.value);logIt(`changed when we did "${it.text}" to ${fmt(it.doneAt)||'no date'}`)}
+    else return;
+    t.blur();render();save(it);
+  });
+  ul.addEventListener('click',e=>{
+    const t=e.target,it=itemOf(t);if(!it)return;
+    if(t.classList.contains('x'))remove(it.id);
+    else if(t.classList.contains('radd'))addRes(t);
+    else if(t.classList.contains('rx')){const old=[...it.resources];it.resources=it.resources.filter((_,i)=>i!==+t.dataset.i);render();save(it);logIt(`removed a resource from "${it.text}"`);toast('Removed a resource',()=>{it.resources=old;render();save(it)})}
+  });
+  ul.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rin')){e.preventDefault();addRes(e.target)}});
+  ul.addEventListener('toggle',e=>{const it=itemOf(e.target);if(it&&e.target.tagName==='DETAILS')e.target.open?open.add(it.id):open.delete(it.id)},true);
+}
+
+const other=n=>n==='Alexis'?'Peter':'Alexis';
+const when=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+function until(t){const ms=t-Date.now(),m=Math.ceil(ms/6e4);if(m<60)return`${m} minute${m>1?'s':''}`;const h=Math.round(ms/36e5);if(h<48)return`${h} hour${h>1?'s':''}`;const d=Math.round(ms/864e5);return`${d} days`}
+function saveL(l){if(!lcol)return;const{id,...d}=l;lcol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that letter.'})}
+function fromWho(){return $('fromV').checked?'Peter':'Alexis'}
+function syncPaper(){const f=fromWho();$('dear').textContent=`Dear ${other(f)},`;$('sign').textContent=`Love, ${f}`}
+for(const r of [$('fromA'),$('fromV')])r.addEventListener('change',syncPaper);
+try{const dr=JSON.parse(localStorage.getItem('letterDraft')||'null');if(dr){$('ltext').value=dr.text||'';if(dr.from==='Peter')$('fromV').checked=true;$('lopen').value=dr.open||''}}catch(e){}
+syncPaper();
+const keepDraft=()=>{try{localStorage.setItem('letterDraft',JSON.stringify({text:$('ltext').value,from:fromWho(),open:$('lopen').value}))}catch(e){}};
+for(const x of ['ltext','lopen'])$(x).addEventListener('input',keepDraft);
+$('lform').addEventListener('change',keepDraft);
+$('lform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('ltext').value.trim();if(!text)return;
+  const f=fromWho(),v=$('lopen').value;
+  let openAt=Date.now();
+  if(v){const[dd,tt]=v.split('T');const[y,m,d]=dd.split('-').map(Number);const[h,mi]=(tt||'0:0').split(':').map(Number);openAt=new Date(y,m-1,d,h,mi).getTime()}
+  const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:f,to:other(f),text,openAt,written:Date.now()};
+  letters.push(l);render();saveL(l);logIt(`sealed a letter for ${l.to}, opens ${when(l.openAt)}`);
+  $('ltext').value='';$('lopen').value='';try{localStorage.removeItem('letterDraft')}catch(e){}
+  toast(`Sealed! A letter for ${l.to}`,()=>{l.deleted=true;l.deletedAt=Date.now();render();saveL(l)});
+});
+function env(l){
+  const now=Date.now(),ready=l.openAt<=now,cls=l.openedAt?'open':ready?'ready':'locked';
+  const sub=l.openedAt?`Opened ${fmt(l.openedAt)}`:ready?'Ready to open':`Opens in ${until(l.openAt)} · ${when(l.openAt)}`;
+  return `<div class="ewrap"><button type="button" class="env ${cls}" data-l="${esc(l.id)}" aria-label="Letter to ${esc(l.to)} from ${esc(l.from)}. ${esc(sub)}">
+<span class="wax" aria-hidden="true">${esc(l.from[0])}</span>
+<span class="addr">To ${esc(l.to)}<small>from ${esc(l.from)} · ${esc(sub)}</small></span></button>
+<button type="button" class="envx" data-dl="${esc(l.id)}" aria-label="Delete letter to ${esc(l.to)}">×</button></div>`;
+}
+function renderLetters(){
+  const live=letters.filter(l=>!l.deleted);
+  $('sample').hidden=live.length>0;
+  const sealed=live.filter(l=>!l.openedAt).sort((a,b)=>a.openAt-b.openAt);
+  const opened=live.filter(l=>l.openedAt).sort((a,b)=>b.openedAt-a.openedAt);
+  $('sealed').innerHTML=sealed.map(env).join('')||'<p class="empty">No sealed letters right now. Write one above.</p>';
+  $('opened').innerHTML=opened.map(env).join('')||'<p class="empty">Nothing opened yet.</p>';
+}
+function showLetter(l){
+  reading=l.id;
+  $('rdear').textContent=`Dear ${l.to},`;$('rbody').textContent=l.text;$('rsign').textContent=`Love, ${l.from}`;
+  $('rmeta').textContent=`Written ${when(l.written)}${l.openedAt?` · opened ${when(l.openedAt)}`:''}`;
+  $('reader').hidden=false;$('rclose').focus();
+}
+function closeLetter(){reading=null;$('reader').hidden=true}
+$('rclose').addEventListener('click',closeLetter);
+$('reader').addEventListener('click',e=>{if(e.target.id==='reader')closeLetter()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden)closeLetter()});
+function delLetter(id){
+  const l=letters.find(x=>x.id===id);if(!l)return;
+  l.deleted=true;l.deletedAt=Date.now();render();saveL(l);
+  logIt(`deleted a letter to ${l.to}`);
+  toast(`Deleted the letter to ${l.to}`,()=>{delete l.deleted;delete l.deletedAt;render();saveL(l)});
+}
+$('rdel').addEventListener('click',()=>{const id=reading;closeLetter();delLetter(id)});
+$('rseal').addEventListener('click',()=>{
+  const l=letters.find(x=>x.id===reading);closeLetter();if(!l)return;
+  const was=l.openedAt;delete l.openedAt;render();saveL(l);logIt(`sealed the letter from ${l.from} back up`);
+  toast('Sealed back up',()=>{l.openedAt=was;render();saveL(l)});
+});
+for(const box of [$('sealed'),$('opened')])box.addEventListener('click',e=>{
+  const x=e.target.closest('[data-dl]');if(x)return delLetter(x.dataset.dl);
+  const b=e.target.closest('.env');if(!b)return;
+  const l=letters.find(i=>i.id===b.dataset.l);if(!l)return;
+  if(l.openAt>Date.now()){toast(`Not yet! This one opens ${when(l.openAt)}`,null);return}
+  if(!l.openedAt){l.openedAt=Date.now();render();saveL(l);logIt(`opened the letter from ${l.from}`)}
+  showLetter(l);
+});
+setInterval(()=>{if(!$('letters').hidden)renderLetters()},30000);
+
+const PRIZES=['Breakfast in bed','You pick the movie, no complaints','A 20-minute massage','Dessert of your choice, my treat','A night off dishes','A surprise date, planned by the other one','A handwritten letter within a week','You pick dinner','Coffee brought to you, any morning','A long walk, phones away','A lazy cuddle afternoon','A free pass on one chore','A homemade dinner','A slow dance in the kitchen','Yes-day: one small yes, no questions'];
+function saveCard(k){if(!ccol)return;ccol.doc(k).set(cards[k]).catch(()=>{$('status').textContent='Could not save that card.'})}
+function renderCards(){
+  const stars=items.filter(i=>!i.deleted&&i.done).length,earned=Math.floor(stars/5),part=stars%5,toNext=5-part;
+  const nC=Math.max(earned,...Object.keys(cards).filter(k=>k[0]==='c').map(k=>+k.slice(1)||0),0);
+  const keys=[...Object.keys(cards).filter(k=>k[0]==='b').sort(),...[...Array(nC)].map((_,i)=>'c'+(nC-i))];
+  const waiting=keys.filter(k=>!cards[k]?.scratchedAt).length;
+  const row=`<span class="st">${'★'.repeat(part)}<span class="off">${'★'.repeat(5-part)}</span></span>`;
+  $('starlink').innerHTML=`${row}<span>${toNext} more done until your next scratch card${waiting?` · <b>${waiting} card${waiting>1?'s':''} to scratch!</b>`:''}</span>`;
+  $('bigstars').innerHTML=row;
+  $('startext').textContent=`${stars} thing${stars===1?'':'s'} done together, ${stars} star${stars===1?'':'s'}. Every 5 stars earns a scratch card. ${toNext} more to the next one.`;
+  const sig=JSON.stringify(keys.map(k=>{const c=cards[k];return[k,c?[!!c.scratchedAt,!!c.usedAt,c.scratchedAt?c.prize:'',c.by||'',c.spin||'']:0]}));
+  if(sig===cardSig)return;cardSig=sig;
+  let html='';
+  for(const k of keys){
+    const c=cards[k],lab=k[0]==='b'?'Free card':'Card '+k.slice(1);
+    if(c?.scratchedAt)html+=`<div class="scard won ${c.usedAt?'used':''}" data-c="${k}"><span class="won-label">${c.spin==='Both'?'Double prize! You both get one':c.by?`${esc(c.by)} won this · ${esc(other(c.by))} gives it`:'Won'}</span><div class="prize">${esc(c.prize)}</div><button type="button" class="use">${c.usedAt?'Used':'Mark as used'}</button><button type="button" class="redo">Start over</button><small>${lab} · won ${esc(fmt(c.scratchedAt))}${c.usedAt?` · used ${esc(fmt(c.usedAt))}`:''}</small></div>`;
+    else if(!c?.spin)html+=`<div class="scard spin" data-c="${k}"><div class="wheelbox"><div class="pointer" aria-hidden="true"></div><div class="wheel" aria-hidden="true"><span style="--a:72deg">Alexis</span><span style="--a:216deg">Peter</span><span style="--a:324deg">Both</span></div></div><div class="spinside"><b>Who gets to scratch?</b><button type="button" class="spinbtn">Spin the wheel</button><small class="sp">${lab}</small></div></div>`;
+    else html+=`<div class="scard" data-c="${k}"><div class="prize">${esc(c?.prize||'')}</div><small>${lab}</small><canvas width="600" height="360" aria-label="${lab}. Drag across it to scratch."></canvas><button type="button" class="redo">Spin again</button></div>`;
+  }
+  $('cardgrid').innerHTML=html||'<p class="empty">No cards yet. Finish 5 things on your list to earn your first one.</p>';
+  for(const el of $('cardgrid').querySelectorAll('.scard:not(.won):not(.spin)'))coat(el);
+}
+function coat(el){
+  const c=el.querySelector('canvas'),x=c.getContext&&c.getContext('2d');if(!x)return;
+  const g=x.createLinearGradient(0,0,600,360);g.addColorStop(0,'#c9c3b4');g.addColorStop(.5,'#e9e4d8');g.addColorStop(1,'#b9b19f');
+  x.fillStyle=g;x.fillRect(0,0,600,360);
+  x.fillStyle='#ffffff55';for(let i=0;i<70;i++){x.font=(14+i%3*6)+'px sans-serif';x.fillText('★',(i*97)%600,(i*53)%360)}
+  x.fillStyle='#6b7a3a';x.font='800 44px Figtree, system-ui, sans-serif';x.textAlign='center';x.fillText('Scratch me',300,170);
+  x.font='600 22px Figtree, system-ui, sans-serif';x.fillStyle='#4a3426';const sp=cards[el.dataset.c]?.spin;x.fillText(sp==='Both'?'Double prize! Either of you scratch':sp?`${sp}'s turn to scratch`:'drag your finger across',300,210);
+  let down=false,moves=0;const k=el.dataset.c;
+  const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*360/r.height]};
+  const dig=e=>{const[px,py]=at(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,34,0,7);x.fill();if(++moves%8===0)check()};
+  function check(){
+    const d=x.getImageData(0,0,600,360).data;let clear=0,tot=0;
+    for(let i=3;i<d.length;i+=4*37){tot++;if(d[i]===0)clear++}
+    if(clear/tot>.5){down=false;c.style.opacity=0;setTimeout(()=>c.remove(),400);
+      cards[k]={...cards[k],scratchedAt:Date.now(),by:me};saveCard(k);logIt(cards[k].spin==='Both'?`scratched a double-prize card: ${cards[k].prize} for both of us`:`scratched a card and won: ${cards[k].prize} (from ${other(me)})`);setTimeout(()=>{cardSig='';renderCards()},450)}
+  }
+  c.addEventListener('pointerdown',e=>{
+    if(!me){toast('Tap your name at the top first, so we know who won this card',null);$('me').scrollIntoView({block:'center'});return}
+    const turn=cards[k]?.spin;if(turn&&turn!=='Both'&&turn!==me){toast(`The wheel picked ${turn} for this one!`,null);return}
+    down=true;try{c.setPointerCapture(e.pointerId)}catch(_){}
+    if(!cards[k]?.prize){cards[k]={...(cards[k]||{}),prize:PRIZES[Math.floor(Math.random()*PRIZES.length)],startedAt:Date.now()};saveCard(k)}
+    el.querySelector('.prize').textContent=cards[k].prize;dig(e);
+  });
+  c.addEventListener('pointermove',e=>{if(down)dig(e)});
+  for(const t of ['pointerup','pointercancel'])c.addEventListener(t,()=>{if(down){down=false;check()}});
+}
+// wheel: Alexis 0-144deg, Peter 144-288deg, Both 288-360deg (clockwise from the top)
+const SEG={Alexis:[0,144],Peter:[144,288],Both:[288,360]};
+function spinCard(btn){
+  const el=btn.closest('[data-c]'),k=el.dataset.c,wheel=el.querySelector('.wheel');
+  if(cards[k]?.spin)return;
+  btn.disabled=true;btn.textContent='Spinning…';
+  const r=Math.random(),pick=r<.4?'Alexis':r<.8?'Peter':'Both',[a,b]=SEG[pick];
+  const land=a+6+Math.random()*(b-a-12),turns=360*5+(360-land);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  wheel.style.transition=reduce?'none':'transform 3.2s cubic-bezier(.17,.67,.2,1)';
+  wheel.style.transform=`rotate(${turns}deg)`;
+  setTimeout(()=>{
+    cards[k]={...(cards[k]||{}),spin:pick,spunAt:Date.now(),spunBy:me};
+    saveCard(k);logIt(`spun the wheel: ${pick==='Both'?'double prize for both of us':pick+' gets to scratch'}`);
+    toast(pick==='Both'?'Double prize! You both get one':`${pick} gets to scratch this one!`,null);
+    cardSig='';renderCards();
+  },reduce?300:3400);
+}
+$('cardgrid').addEventListener('click',e=>{
+  if(e.target.classList.contains('spinbtn'))return spinCard(e.target);
+  if(e.target.classList.contains('redo')){
+    const k=e.target.closest('[data-c]').dataset.c,old={...cards[k]},won=!!old.scratchedAt;
+    cards[k]=old.bonus?{bonus:true,givenAt:old.givenAt||Date.now()}:{};
+    saveCard(k);cardSig='';renderCards();
+    logIt(won?`started a scratch card over (it was: ${old.prize})`:'spun a scratch card again');
+    toast(won?'Card is fresh again':'Spin again!',()=>{cards[k]=old;saveCard(k);cardSig='';renderCards()});
+    return;
+  }
+  if(!e.target.classList.contains('use'))return;
+  const k=e.target.closest('[data-c]').dataset.c,c=cards[k];if(!c)return;
+  if(c.usedAt)delete c.usedAt;else c.usedAt=Date.now();logIt(c.usedAt?`used the prize: ${c.prize}`:`marked the prize "${c.prize}" as not used`);
+  saveCard(k);cardSig='';renderCards();
+});
+
+try{me=localStorage.getItem('me')||'Alexis'}catch(e){}
+function renderMe(){
+  $('me').className='me'+(me?'':' ask');
+  $('me').innerHTML=(me?'Using as':'Who is using this?')+['Alexis','Peter'].map(n=>` <button type="button" data-me="${n}" aria-pressed="${me===n}">${n}</button>`).join('');
+}
+$('me').addEventListener('click',e=>{const n=e.target.dataset?.me;if(!n)return;me=n;try{localStorage.setItem('me',n)}catch(_){}
+  renderMe();if(!$('ltext').value){(n==='Peter'?$('fromV'):$('fromA')).checked=true;syncPaper()}render()});
+renderMe();
+if(me&&!$('ltext').value){(me==='Peter'?$('fromV'):$('fromA')).checked=true;syncPaper()}
+function logIt(text){
+  const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),by:me,text};
+  logs.unshift(g);renderLog();
+  if(gcol){const{id,...d}=g;gcol.doc(id).set(d).catch(()=>{})}
+}
+function renderLog(){
+  logs.sort((a,b)=>b.at-a.at);
+  $('logn').textContent=logs.length;
+  $('log').innerHTML=logs.slice(0,logShow).map(g=>`<div class="lg"><time>${esc(when(g.at))}</time><span><b>${esc(g.by||'Someone')}</b> ${esc(g.text)}</span></div>`).join('')||'<p class="empty">Nothing yet.</p>';
+  $('logmore').hidden=logs.length<=logShow;
+}
+$('logmore').addEventListener('click',()=>{logShow+=60;renderLog()});
+renderLog();
+
+const views=['list','road','letters','cards'];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'list';
+  for(const x of views){$(x).hidden=x!==v;const t=$('tab-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+$('jump').addEventListener('click',()=>$('now')?.scrollIntoView({block:'center'}));
+route();
+render();
+const timer=setTimeout(()=>{$('status').textContent='Still connecting… changes you make now may not be saved.'},10000);
+(async()=>{
+  db=await window.demoDb;
+  if(!db){clearTimeout(timer);$('status').textContent='Sign in to Claude to see and save our shared list.';return}
+  col=db.collection('todos');
+  col.onSnapshot(snap=>{
+    clearTimeout(timer);
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('status').textContent='';
+    softRender();
+  },err=>{clearTimeout(timer);$('status').textContent='Could not load the list right now.'});
+  mcol=db.collection('moments');rcol=db.collection('reflections');lcol=db.collection('letters');ccol=db.collection('cards');ncol=db.collection('notes');gcol=db.collection('log');
+  ncol.onSnapshot(snap=>{notes=snap.docs.map(d=>({id:d.id,...d.data()}));softRender()},()=>{});
+  gcol.onSnapshot(snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()}));renderLog()},()=>{});
+  ccol.onSnapshot(snap=>{cards={};for(const d of snap.docs)cards[d.id]={...d.data()};softRender()},()=>{});
+  lcol.onSnapshot(snap=>{letters=snap.docs.map(d=>({id:d.id,...d.data()}));softRender()},()=>{});
+  mcol.onSnapshot(snap=>{moments=snap.docs.map(d=>({id:d.id,...d.data()}));softRender()},()=>{});
+  rcol.onSnapshot(snap=>{refl={};for(const d of snap.docs)refl[d.id]=d.data();softRender()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
