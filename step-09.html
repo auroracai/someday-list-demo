@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our someday list (demo)</title>
+<meta name="claude:search" content="A shared to-do list for a couple: things to watch, eat, visit, do and learn together, plus date night ideas. Add ideas, sort them by kind, attach links and notes, track when each was added and done, tick them off, or let the page pick one at random for tonight. Also a monthly road map with anniversaries, a countdown and a note for each month. Cream, brown and olive green, with a cute couple sticker at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f0e3,#2a211b);--ink:light-dark(#4a3426,#f3e9d8);--soft:light-dark(#8a7262,#bba796);--card:light-dark(#fffaf1,#362b23);--line:light-dark(#e6d8c2,#4a3c31);--heart:light-dark(#6b7a3a,#a9b86d);--plum:light-dark(#6b7a3a,#a9b86d);--sun:light-dark(#f2c4c8,#e6a9b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--bg);color:var(--ink);padding:28px 16px 8px}
+header>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+header .words{max-width:560px}
+header img{width:260px;max-width:70vw;height:auto;margin-inline:auto;filter:drop-shadow(0 6px 12px #0002)}
+header div,main{max-width:760px;margin:0 auto}
+h1{font:800 clamp(34px,6vw,48px)/1.05 Figtree,system-ui,sans-serif;margin:0 0 8px;color:var(--ink)}
+header p{margin:0;font-size:17px;opacity:.95}
+main{padding:0 16px 48px}
+form{display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);border-radius:18px;padding:12px;border:2px solid var(--line)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+#text{flex:1 1 220px}#res{flex:1 1 200px}
+button{cursor:pointer;font-weight:800;border:0;background:var(--plum);color:light-dark(#fffaf1,#2a211b)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{display:flex;gap:6px;align-items:center;margin:18px -16px 8px;padding:2px 16px 6px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.bar .chip{flex:none;white-space:nowrap}
+.pickrow{display:flex;justify-content:center;margin:4px 0 10px}
+.chip{background:var(--card);color:var(--ink);font-weight:600;font-size:14px;min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line)}
+.chip[aria-pressed=true]{border-color:var(--heart);color:var(--heart)}
+#pick{background:var(--sun);color:#4a3426;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px}
+#picked{background:var(--plum);color:var(--bg);border-radius:18px;padding:16px 18px;font-size:18px;margin:8px 0}
+#picked:empty{display:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border-radius:14px;padding:10px 12px;border-inline-start:6px dashed var(--heart)}
+.top{display:flex;align-items:center;gap:12px}
+li .t{flex:1;font-size:17px;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft);font-size:13px}
+.tag{font-size:13px;font-weight:800;color:var(--heart);white-space:nowrap}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--heart);flex:none}
+.x,.rx{background:none;color:var(--soft);min-width:44px;padding:0;font-size:20px}
+li.done{border-inline-start-color:var(--soft)}
+li.done .n{text-decoration:line-through;opacity:.75}
+details{margin:4px 0 0 38px}
+summary{cursor:pointer;color:var(--soft);font-size:14px;font-weight:600;padding:8px 0}
+.res div{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;font-size:15px}
+.res span{flex:1}
+a{color:var(--heart);font-weight:600}
+.addres{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.rin{flex:1 1 200px}
+.dates{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft)}
+.dates label{display:flex;align-items:center;gap:8px}
+h2{font-size:20px;font-weight:800;margin:32px 0 10px}
+h2.big{font-size:24px;margin:24px 0 12px;text-align:center}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+nav a{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 16px;text-decoration:none;color:var(--ink)}
+nav a[aria-current=page]{background:var(--plum);border-color:var(--plum);color:light-dark(#fffaf1,#2a211b);font-weight:800}
+[hidden]{display:none!important}
+#ms{margin-bottom:6px}#mtitle{flex:1 1 200px}
+.countdown{background:var(--plum);color:light-dark(#fffaf1,#2a211b);border-radius:18px;padding:14px 18px;font-size:18px;font-weight:600;margin:12px 0 16px}
+.countdown:empty{display:none}
+#map{position:relative;padding-left:40px;margin-top:20px}
+#map::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:18px;border-radius:9px;background:linear-gradient(var(--bg) 50%,transparent 50%) 50% 0/2px 22px repeat-y,var(--ink)}
+.stop{position:relative;margin:0 0 14px;background:var(--card);border-radius:14px;padding:12px 14px;scroll-margin-top:80px}
+.stop::before{content:'';position:absolute;left:-37px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--heart);border:3px solid var(--bg)}
+.stop.future{background:none;border:2px dashed var(--line)}
+.stop.future::before{background:var(--bg);border-color:var(--heart)}
+.stop.now{outline:3px solid var(--sun)}
+.stop.now::before{display:none}
+.here{position:absolute;left:-52px;top:-8px;width:52px;height:auto;filter:drop-shadow(0 3px 5px #0003)}
+.mo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pill{font-size:13px;font-weight:800;background:var(--sun);color:#4a3426;border-radius:99px;padding:2px 10px}
+.mom{display:flex;gap:8px;align-items:center;margin:2px 0}
+.mom span{flex:1}.mom b{color:var(--heart)}
+.mom .x{min-height:36px;min-width:36px;font-size:18px}
+.did{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.did span{background:var(--bg);border-radius:99px;padding:2px 10px;font-size:14px}
+.quiet{color:var(--soft);font-size:14px;margin:2px 0}
+textarea.refl{display:block;width:100%;min-height:64px;margin-top:8px;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;resize:vertical}
+.saved{font-size:13px;color:var(--soft)}
+#trash{margin:28px 0 0}
+#trash summary{font-size:15px}
+.tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.tr span{flex:1 1 180px}
+.tr button{min-height:38px;font-size:14px;border-radius:99px;padding:0 14px}
+.tr .forever{background:none;color:var(--soft);border:1.5px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px #0004;max-width:calc(100% - 24px);z-index:9}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#undo{background:var(--sun);color:#4a3426;border-radius:99px;min-height:40px;flex:none}
+@media(max-width:600px){#text,#res,#mtitle{flex-basis:100%}#kind,#mdate,#mtype{flex:1 1 0}.top{gap:8px}li .t{font-size:16px}details{margin-left:34px}}
+@media(prefers-reduced-motion:no-preference){.here{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
+.note{color:var(--soft);font-size:14px;margin:10px 0}
+.empty{color:var(--soft);padding:12px 0}
+@media(prefers-reduced-motion:no-preference){li{transition:opacity .2s}}
+:root{color-scheme:light!important;scrollbar-width:none}
+</style>
+</head>
+<body>
+<script>
+window.demoStep=13;
+// Demo data only: made up, kept in memory, and reset on every reload.
+window.demoDb=(()=>{
+const D=864e5,now=Date.now(),ago=d=>now-d*D;
+const ym=d=>{const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+d);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+const ymd=d=>{const t=new Date(now+d*D);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const T=(text,kind,added,doneAgo,resources=[])=>({text,kind,added:ago(added),done:doneAgo!=null,doneAt:doneAgo!=null?ago(doneAgo):null,resources});
+const rows=a=>Object.fromEntries(a.map((x,i)=>['s'+i,x]));
+const data={
+todos:rows([T('Watch Paddington 2','Watch',3,null,['https://en.wikipedia.org/wiki/Paddington_2']),T('Try the new ramen place','Eat',5,null,['Go early, no reservations']),T('Weekend by the lake','Go',8),T('Build the bookshelf','Do',12),T('Learn to make fresh pasta','Learn',15),T('Candlelit picnic at home','Date night',18),T('See the botanical garden lights','Go',21),
+T('Bake sourdough','Do',120,96),T('Go ice skating','Go',110,88),T('Dumpling night','Eat',100,70),T('Finish the 1,000-piece puzzle','Do',95,61),T('Watch a silent film','Watch',80,52),T('Sunrise hike','Go',75,40),T('Salsa class','Learn',60,31),T('Tacos from the truck','Eat',50,20),T('Museum late night','Date night',40,11),T('Paint each other','Date night',30,4)]),
+moments:rows([{title:'Our first date',date:ymd(-340),type:'Anniversary',added:ago(90)},{title:'Adopted a houseplant',date:ymd(-64),type:'Milestone',added:ago(60)},{title:'Lake weekend',date:ymd(37),type:'Plan',added:ago(8)}]),
+reflections:{[ym(-1)]:{text:'Best moment: getting lost on the sunrise hike.',updated:ago(20)}},
+notes:rows([{month:ym(-1),by:'Alexis',text:'Best moment: getting lost on the sunrise hike.',at:ago(25)},{month:ym(-1),by:'Peter',text:'Funniest: our salsa class faces.',at:ago(24)}]),
+letters:rows([{from:'Peter',to:'Alexis',text:'This is a sample letter.\n\nThank you for saying yes to every silly idea on this list. Next up: ramen, then the lake.',openAt:ago(1),written:ago(3)},{from:'Alexis',to:'Peter',text:'This is a sample letter, sealed until later.',openAt:now+7*D,written:ago(1)}]),
+cards:{c1:{prize:'Breakfast in bed',startedAt:ago(50),scratchedAt:ago(50),by:'Alexis',spin:'Alexis'}},
+log:rows([{at:ago(4),by:'Peter',text:'ticked off "Paint each other"'},{at:ago(8),by:'Alexis',text:'added "Weekend by the lake" (Go)'}])};
+if(window.demoStep>=15)data.reflections={};
+return Promise.resolve({collection(n){const c=data[n]||(data[n]={}),subs=[];
+const snap=()=>({docs:Object.entries(c).map(([id,d])=>({id,data:()=>structuredClone(d)}))}),tell=()=>setTimeout(()=>subs.forEach(f=>f(snap())));
+return{onSnapshot(f){subs.push(f);setTimeout(()=>f(snap()));return()=>{}},doc:id=>({async set(d){c[id]=structuredClone(d);tell()},async update(d){Object.assign(c[id]||(c[id]={}),d);tell()},async delete(){delete c[id];tell()}}),async add(d){c['x'+Date.now()]=structuredClone(d);tell()}}}})
+})();
+</script>
+<header><div>
+<div class="words">
+<h1>Peter &amp; Alexis</h1>
+<p>Everything we keep saying "we should do that" about, and the road we're on together.</p>
+<nav><a href="#list" id="tab-list">Our list</a><a href="#road" id="tab-road">Our road map</a></nav>
+</div>
+<img src="us.png" alt="Sticker of the two of us taking a selfie in an elevator" width="647" height="652">
+</div></header>
+<main>
+<p class="note" id="status">Loading our list…</p>
+<section id="list">
+<h2 class="big">Our someday list</h2>
+<form id="add">
+<input id="text" placeholder="e.g. Watch Paddington 2" aria-label="New thing to do" autocomplete="off" required maxlength="140">
+<input id="res" placeholder="Link or note (optional)" aria-label="Resource, optional" autocomplete="off" maxlength="500">
+<select id="kind" aria-label="Kind">
+<option>Watch</option><option>Eat</option><option>Go</option><option>Do</option><option>Learn</option><option>Date night</option>
+</select>
+<button>Add</button>
+</form>
+<div class="bar" id="filters" role="group" aria-label="Show only"></div>
+<div class="pickrow"><button type="button" id="pick">Pick one for us</button></div>
+<div id="picked" aria-live="polite"></div>
+<ul id="todo"></ul>
+<h2>Done together</h2>
+<ul id="done"></ul>
+<details id="trash" hidden><summary>Recently deleted (<span id="trashn">0</span>)</summary><div id="trashlist"></div></details>
+</section>
+<section id="road" hidden>
+<h2 class="big">Our road map</h2>
+<p class="note">Every month is a stop on our road. Things we tick off land here on their own. Add anniversaries, big moments and plans, and write a little note about each month.</p>
+<div id="countdown" class="countdown" aria-live="polite"></div>
+<form id="ms">
+<input id="mtitle" placeholder="e.g. Our first date" aria-label="Moment" autocomplete="off" required maxlength="100">
+<input id="mdate" type="date" aria-label="Date" required>
+<select id="mtype" aria-label="Type"><option>Anniversary</option><option>Milestone</option><option>Plan</option></select>
+<button>Add to our map</button>
+</form>
+<p class="note">Anniversaries come back every year. Plans are things coming up. <button type="button" id="jump" class="chip">Jump to this month</button></p>
+<div id="map"></div>
+</section>
+</main>
+<div id="toast" role="status" hidden><span id="toastmsg"></span><button type="button" id="undo">Undo</button></div>
+<script>
+{
+const kinds=['All','Date night','Watch','Eat','Go','Do','Learn'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],filter='All',db=null,col=null,moments=[],refl={},mcol=null,rcol=null;
+
+$('filters').innerHTML=kinds.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==='All'}">${k}</button>`).join('');
+
+const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const day=t=>{if(!t)return'';const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fromDay=v=>{if(!v)return null;const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d,12).getTime()};
+const link=r=>/^https:\/\/\S+$/i.test(r)?`<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r.replace(/^https:\/\/(www\.)?/i,''))}</a>`:esc(r);
+const open=new Set();
+let pending=false;
+const row=it=>{const res=Array.isArray(it.resources)?it.resources:[];return `<li class="${it.done?'done':''}" data-id="${esc(it.id)}">
+<div class="top"><input type="checkbox" ${it.done?'checked':''} aria-label="Done: ${esc(it.text)}">
+<span class="t"><span class="n">${esc(it.text)}</span><small>Added ${esc(fmt(it.added))}${it.done&&it.doneAt?` · Did it ${esc(fmt(it.doneAt))}`:''}</small></span>
+<span class="tag">${esc(it.kind)}</span>
+<button type="button" class="x" aria-label="Remove ${esc(it.text)}">×</button></div>
+<details ${open.has(it.id)?'open':''}><summary>Resources${res.length?` (${res.length})`:''} and dates</summary>
+<div class="res">${res.map((r,i)=>`<div><span>${link(r)}</span><button type="button" class="rx" data-i="${i}" aria-label="Remove resource">×</button></div>`).join('')}</div>
+<div class="addres"><input class="rin" placeholder="Paste a link or write a note" aria-label="New resource for ${esc(it.text)}" maxlength="500"><button type="button" class="radd">Add</button></div>
+<div class="dates"><label>Added <input type="date" class="dadd" value="${day(it.added)}"></label>${it.done?`<label>Did it <input type="date" class="ddone" value="${day(it.doneAt)}"></label>`:''}</div>
+</details></li>`};
+
+function render(){
+  pending=false;
+  const shown=items.filter(i=>!i.deleted&&(filter==='All'||i.kind===filter));
+  const todo=shown.filter(i=>!i.done).sort((a,b)=>(b.added||0)-(a.added||0));
+  const done=shown.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $('todo').innerHTML=todo.map(row).join('')||'<li class="empty" style="border:0;background:none">Nothing here yet. Add something above.</li>';
+  $('done').innerHTML=done.map(row).join('')||'<p class="empty">Nothing ticked off yet.</p>';
+  renderMap();
+  renderTrash();
+}
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const parts=v=>String(v||'').split('-').map(Number);
+const mkey=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function nextUp(){
+  const t=today();let best=null;
+  for(const mo of moments.filter(x=>!x.deleted)){
+    const[Y,M,D]=parts(mo.date);if(!Y)continue;
+    let when,label=mo.title;
+    if(mo.type==='Anniversary'){
+      when=new Date(t.getFullYear(),M-1,D);if(when<t)when=new Date(t.getFullYear()+1,M-1,D);
+      const n=when.getFullYear()-Y;if(n>0)label+=` (${n} year${n>1?'s':''})`;
+    }else{when=new Date(Y,M-1,D);if(when<t)continue}
+    if(!best||when<best.when)best={when,label};
+  }
+  return best;
+}
+function renderMap(){
+  const up=nextUp();
+  if(up){const n=Math.round((up.when-today())/864e5);$('countdown').textContent=n===0?`Today: ${up.label}!`:`${n} day${n>1?'s':''} until ${up.label}`}
+  else $('countdown').textContent='';
+  const t=new Date(),cy=t.getFullYear(),cm=t.getMonth()+1,cur=cy*12+cm-1;
+  let lo=cur-2,hi=cur+6;
+  const seen=i=>{lo=Math.min(lo,i);};
+  for(const mo of moments.filter(x=>!x.deleted)){const[Y,M]=parts(mo.date);if(!Y)continue;const i=Y*12+M-1;seen(i);if(mo.type!=='Anniversary')hi=Math.max(hi,i)}
+  for(const it of items)if(!it.deleted&&it.done&&it.doneAt){const d=new Date(it.doneAt);seen(d.getFullYear()*12+d.getMonth())}
+  for(const k in refl){const[Y,M]=parts(k);if(Y)seen(Y*12+M-1)}
+  lo=Math.max(lo,cur-72);hi=Math.min(hi,cur+36);
+  let html='';
+  for(let i=lo;i<=hi;i++){
+    const y=Math.floor(i/12),m=i%12+1,key=mkey(y,m),past=i<cur,now=i===cur;
+    const ms=moments.filter(mo=>{const[Y,M]=parts(mo.date);return !mo.deleted&&M===m&&(mo.type==='Anniversary'?y>=Y:Y===y)}).sort((a,b)=>parts(a.date)[2]-parts(b.date)[2]);
+    const did=items.filter(it=>!it.deleted&&it.done&&it.doneAt&&new Date(it.doneAt).getFullYear()===y&&new Date(it.doneAt).getMonth()+1===m).sort((a,b)=>a.doneAt-b.doneAt);
+    const r=refl[key]?.text||'';
+    const mom=ms.map(mo=>{const[Y,,D]=parts(mo.date);let tag=mo.type;if(mo.type==='Anniversary'){const n=y-Y;tag=n?`${n} year${n>1?'s':''}`:'Where it started'}
+      return `<div class="mom"><span>${esc(MONTHS[m-1].slice(0,3))} ${D} · ${esc(mo.title)} · <b>${esc(tag)}</b></span><button type="button" class="x" data-m="${esc(mo.id)}" aria-label="Remove ${esc(mo.title)}">×</button></div>`}).join('');
+    const dids=did.length?`<div class="did">${did.map(it=>`<span>${esc(it.text)}</span>`).join('')}</div>`:'';
+    const body=mom+dids||(past?'<p class="quiet">A quiet month on the list.</p>':now?'':'<p class="quiet">Still wide open.</p>');
+    html+=`<div class="stop ${now?'now':past?'':'future'}" ${now?'id="now"':''} data-k="${key}">
+${now?'<img class="here" src="us.png" alt="">':''}
+<div class="mo">${MONTHS[m-1]} ${y}${now?'<span class="pill">You are here</span>':''}</div>${body}
+${past||now?`<textarea class="refl" data-k="${key}" rows="2" maxlength="2000" aria-label="Our note on ${MONTHS[m-1]} ${y}" placeholder="${now?'How is this month going? Best moment, funniest thing…':'Looking back: best moment, funniest thing, what we want more of…'}">${esc(r)}</textarea>`:''}</div>`;
+  }
+  $('map').innerHTML=html;
+}
+// don't redraw under someone typing in an item's fields
+function softRender(){const a=document.activeElement;if(a&&a.closest('#todo,#done,#map')&&a.matches('.rin,input[type=date],textarea')){pending=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)softRender()},0));
+
+async function save(it){
+  if(!col)return;
+  const {id,...d}=it;
+  try{await col.doc(id).set(d)}catch(e){$('status').textContent='Could not save that change. Try again in a moment.'}
+}
+function remove(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  it.deleted=true;it.deletedAt=Date.now();render();save(it);
+  toast(`Deleted "${it.text}"`,()=>{delete it.deleted;delete it.deletedAt;render();save(it)});
+}
+function saveM(mo){if(!mcol)return;const{id,...d}=mo;mcol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that moment.'})}
+let toastT=0,undoFn=null;
+function toast(msg,undo){
+  $('toastmsg').textContent=msg;undoFn=undo;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},10000);
+}
+$('undo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;clearTimeout(toastT);f?.()});
+function renderTrash(){
+  const gone=[...items.filter(i=>i.deleted).map(i=>({id:i.id,what:'list',label:i.text,at:i.deletedAt})),...moments.filter(m=>m.deleted).map(m=>({id:m.id,what:'map',label:m.title+' (road map)',at:m.deletedAt}))].sort((a,b)=>(b.at||0)-(a.at||0));
+  $('trash').hidden=!gone.length;
+  $('trashn').textContent=gone.length;
+  $('trashlist').innerHTML=gone.map(g=>`<div class="tr" data-t="${esc(g.id)}" data-w="${g.what}"><span>${esc(g.label)}<small>Deleted ${esc(fmt(g.at))}</small></span><button type="button" class="restore">Restore</button><button type="button" class="forever">Delete forever</button></div>`).join('');
+}
+$('trashlist').addEventListener('click',e=>{
+  const row=e.target.closest('.tr');if(!row)return;
+  const list=row.dataset.w==='list'?items:moments,x=list.find(i=>i.id===row.dataset.t);if(!x)return;
+  if(e.target.classList.contains('restore')){delete x.deleted;delete x.deletedAt;render();row.dataset.w==='list'?save(x):saveM(x)}
+  else if(e.target.classList.contains('forever')){
+    if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to delete';return}
+    if(row.dataset.w==='list'){items=items.filter(i=>i!==x);col?.doc(x.id).delete().catch(()=>{})}
+    else{moments=moments.filter(i=>i!==x);mcol?.doc(x.id).delete().catch(()=>{})}
+    render();
+  }
+});
+
+$('ms').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('mtitle').value.trim(),date=$('mdate').value;if(!title||!date)return;
+  const mo={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,date,type:$('mtype').value,added:Date.now()};
+  moments.push(mo);render();
+  if(mcol){const{id,...d}=mo;mcol.doc(id).set(d).catch(()=>{$('status').textContent='Could not save that moment.'})}
+  $('mtitle').value='';$('mdate').value='';
+});
+$('map').addEventListener('click',e=>{
+  const id=e.target.dataset?.m;if(!id)return;
+  const mo=moments.find(x=>x.id===id);if(!mo)return;
+  mo.deleted=true;mo.deletedAt=Date.now();render();saveM(mo);
+  toast(`Deleted "${mo.title}"`,()=>{delete mo.deleted;delete mo.deletedAt;render();saveM(mo)});
+});
+$('map').addEventListener('change',e=>{
+  const t=e.target;if(!t.classList.contains('refl'))return;
+  const k=t.dataset.k,text=t.value.trim();
+  refl[k]={text,updated:Date.now()};
+  if(rcol)rcol.doc(k).set(refl[k]).then(()=>{const s=document.createElement('span');s.className='saved';s.textContent='Saved';t.after(s);setTimeout(()=>s.remove(),1500)}).catch(()=>{$('status').textContent='Could not save that note.'});
+});
+
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();if(!text)return;
+  const r=$('res').value.trim();
+  const it={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,kind:$('kind').value,done:false,added:Date.now(),resources:r?[r]:[]};
+  items.push(it);render();save(it);
+  $('text').value='';$('res').value='';$('text').focus();
+});
+
+$('pick').addEventListener('click',()=>{
+  const pool=items.filter(i=>!i.deleted&&!i.done&&(filter==='All'||i.kind===filter));
+  $('picked').textContent=pool.length?`Tonight: ${pool[Math.floor(Math.random()*pool.length)].text}`:'Nothing left to pick from here.';
+});
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  filter=b.dataset.k;
+  if(filter!=='All')$('kind').value=filter;
+  for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b);
+  render();
+});
+
+const itemOf=el=>{const li=el.closest('[data-id]');return li&&items.find(i=>i.id===li.dataset.id)};
+function addRes(el){
+  const li=el.closest('[data-id]'),inp=li.querySelector('.rin'),it=itemOf(el),v=inp.value.trim();
+  if(!it||!v)return;
+  it.resources=[...(Array.isArray(it.resources)?it.resources:[]),v];
+  open.add(it.id);render();save(it);
+  [...document.querySelectorAll('[data-id]')].find(l=>l.dataset.id===it.id)?.querySelector('.rin')?.focus();
+}
+for(const ul of [$('todo'),$('done')]){
+  ul.addEventListener('change',e=>{
+    const t=e.target,it=itemOf(t);if(!it)return;
+    if(t.type==='checkbox'){it.done=t.checked;it.doneAt=it.done?Date.now():null}
+    else if(t.classList.contains('dadd')){if(!t.value)return;it.added=fromDay(t.value)}
+    else if(t.classList.contains('ddone')){it.doneAt=fromDay(t.value)}
+    else return;
+    t.blur();render();save(it);
+  });
+  ul.addEventListener('click',e=>{
+    const t=e.target,it=itemOf(t);if(!it)return;
+    if(t.classList.contains('x'))remove(it.id);
+    else if(t.classList.contains('radd'))addRes(t);
+    else if(t.classList.contains('rx')){const old=[...it.resources];it.resources=it.resources.filter((_,i)=>i!==+t.dataset.i);render();save(it);toast('Removed a resource',()=>{it.resources=old;render();save(it)})}
+  });
+  ul.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rin')){e.preventDefault();addRes(e.target)}});
+  ul.addEventListener('toggle',e=>{const it=itemOf(e.target);if(it&&e.target.tagName==='DETAILS')e.target.open?open.add(it.id):open.delete(it.id)},true);
+}
+
+function route(){
+  const v=location.hash==='#road'?'road':'list';
+  $('list').hidden=v!=='list';$('road').hidden=v!=='road';
+  $('tab-list').toggleAttribute('aria-current',v==='list');$('tab-road').toggleAttribute('aria-current',v==='road');
+  if($('tab-list').hasAttribute('aria-current'))$('tab-list').setAttribute('aria-current','page');
+  if($('tab-road').hasAttribute('aria-current'))$('tab-road').setAttribute('aria-current','page');
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+$('jump').addEventListener('click',()=>$('now')?.scrollIntoView({block:'center'}));
+route();
+render();
+const timer=setTimeout(()=>{$('status').textContent='Still connecting… changes you make now may not be saved.'},10000);
+(async()=>{
+  db=await window.demoDb;
+  if(!db){clearTimeout(timer);$('status').textContent='Sign in to Claude to see and save our shared list.';return}
+  col=db.collection('todos');
+  col.onSnapshot(snap=>{
+    clearTimeout(timer);
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('status').textContent='';
+    softRender();
+  },err=>{clearTimeout(timer);$('status').textContent='Could not load the list right now.'});
+  mcol=db.collection('moments');rcol=db.collection('reflections');
+  mcol.onSnapshot(snap=>{moments=snap.docs.map(d=>({id:d.id,...d.data()}));softRender()},()=>{});
+  rcol.onSnapshot(snap=>{refl={};for(const d of snap.docs)refl[d.id]=d.data();softRender()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
